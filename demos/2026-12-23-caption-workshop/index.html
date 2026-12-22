@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字段工坊 · Caption Workshop</title>
+<style>
+:root{color-scheme:light;--ink:#172c2d;--muted:#647677;--line:#d8e2de;--paper:#f3f5f1;--white:#fff;--green:#156b53;--soft:#e7f3ec}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.55}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #87c8a9;outline-offset:2px}header{border-bottom:1px solid var(--line);background:#fff;padding:15px max(24px,calc((100vw - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;letter-spacing:-.04em;font-size:21px}.mark{display:inline-grid;place-items:center;width:32px;height:32px;background:var(--green);color:white;border-radius:9px;margin-right:8px;letter-spacing:0}.privacy{font-size:12px;color:var(--muted)}main{max-width:1150px;margin:auto;padding:28px 24px 48px}h1{font-size:clamp(25px,4vw,40px);margin:0 0 6px;letter-spacing:-.055em}p{margin:0}.intro{color:var(--muted);max-width:670px;margin-bottom:24px}.layout{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 4px 20px #263b2510}.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}h2{font-size:17px;margin:0}.sub{font-size:12px;color:var(--muted)}textarea{width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:13px;background:#fbfcfa;min-height:168px;line-height:1.7}label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}.controls{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-top:14px}input,select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px}button{border:1px solid var(--line);background:white;padding:9px 13px;font-weight:650;border-radius:8px;transition:.15s}button:hover{background:#edf4ee}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:#0e513f}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.primary{flex:1}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.stat{background:#f4f8f4;border-radius:9px;padding:10px}.stat strong{display:block;font-size:23px;line-height:1.2}.stat span{color:var(--muted);font-size:12px}.preview{background:#172d29;border-radius:12px;aspect-ratio:16/9;display:grid;place-items:center;padding:25px;text-align:center;margin-bottom:16px;position:relative;min-height:145px}.preview .caption{font-weight:750;letter-spacing:.02em;line-height:1.35;font-size:clamp(20px,3vw,35px);color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}.preview small{position:absolute;bottom:9px;right:12px;color:#b6d4c5;font-size:11px}.rows{max-height:335px;overflow:auto;border-top:1px solid var(--line)}.row{display:grid;grid-template-columns:34px 1fr 64px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #edf0ee}.row .num{font-size:12px;color:var(--muted);text-align:center}.row input{font-size:14px;padding:8px}.row.active input{border-color:#6fba99;background:#f3fbf6}.row .duration{font-variant-numeric:tabular-nums;font-size:12px;text-align:right;color:var(--muted)}.footer{margin-top:14px;font-size:12px;color:var(--muted)}.err{color:#a13d2d;font-size:13px;min-height:22px;margin-top:6px}.notice{margin-top:10px;font-size:12px;color:var(--muted)}.btnsmall{font-size:12px;padding:6px 10px}.exports{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.exports button{flex:1;white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:20px}.play{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+@media(max-width:730px){header{padding:12px 16px}main{padding:20px 14px 32px}.layout{grid-template-columns:1fr}.card{padding:15px}.privacy{max-width:115px;text-align:right}.controls{grid-template-columns:1fr 1fr}.controls>div:first-child{grid-column:1/-1}}
+</style>
+</head><body>
+<header><div class="brand"><span class="mark">字</span>字段工坊</div><div class="privacy">本地运行 · 文本不上传</div></header>
+<main><h1>把长文拆成可用的字幕。</h1><p class="intro">为中文、日文及混合语言脚本快速分段。调整分段长度与阅读速度，预览文字，直接导出字幕或动效数据。</p>
+<div class="layout">
+<section class="card"><div class="heading"><h2>原始文稿</h2><button type="button" class="btnsmall" id="sample">载入示例</button></div>
+<label for="source">粘贴需要分段的文本</label><textarea id="source" spellcheck="false" maxlength="20000" placeholder="输入文字…"></textarea>
+<div class="controls"><div><label for="locale">分词语言</label><select id="locale"><option value="zh">中文 / 混合</option><option value="ja">日文</option><option value="th">泰文</option><option value="en">英文</option></select></div><div><label for="limit">最大字数 / 段</label><input id="limit" type="number" min="4" max="80" step="1" value="14"></div><div><label for="speed">字数 / 秒</label><input id="speed" type="number" min="1" max="20" step=".5" value="5"></div></div>
+<p class="notice">长度以可见字符计（含词间空格）；时长按文字量估算，请结合实际音频调整。</p>
+<div class="actions"><button type="button" id="segment" class="primary">生成分段</button><button type="button" id="clear">清空</button></div><div id="error" role="alert" class="err"></div>
+<div class="footer">分词使用浏览器的 Intl.Segmenter，超长词会在字符边界拆分；不使用 AI API，也不修改原始文稿。</div></section>
+<section class="card"><div class="heading"><h2>段落预览</h2><span class="sub" id="activeInfo">点击段落以预览</span></div>
+<div class="stats"><div class="stat"><strong id="count">0</strong><span>字幕段</span></div><div class="stat"><strong id="chars">0</strong><span>字符</span></div><div class="stat"><strong id="time">0s</strong><span>预计总时长</span></div></div>
+<div class="preview"><div class="caption" id="preview">你的字幕将在这里显示</div><small id="previewTime">00:00.000</small></div>
+<div class="play"><span class="sub">可直接修改下方文稿</span><button type="button" id="play" class="btnsmall" disabled>▶ 播放</button></div>
+<div class="rows" id="rows"><div class="empty">先生成分段，即可修改和导出。</div></div>
+<div class="exports"><button type="button" id="srt" disabled>导出 SRT</button><button type="button" id="txt" disabled>导出 TXT</button><button type="button" id="json" disabled>导出 JSON</button></div>
+</section></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const parts=(s,loc,granularity)=>typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(loc,{granularity}).segment(s),v=>v.segment):Array.from(s);
+const glyphs=(s,loc='zh')=>parts(s,loc,'grapheme');
+const size=(s,loc='zh')=>glyphs(s,loc).length;
+const clean=s=>s.replace(/\s+/gu,' ').trim();
+function splitText(raw,max,loc){
+  const result=[];
+  // Treat linebreaks as hard cue boundaries, prefer whole words and keep punctuation.
+  for(const line of raw.replace(/\r\n?/g,'\n').split('\n')){
+    const normalized=clean(line);
+    if(!normalized)continue;
+    const tokens=parts(normalized,loc,'word');
+    let buf='';
+    const emit=()=>{if(buf.trim())result.push(buf.trim());buf=''};
+    for(const token of tokens){
+      if(/^\s+$/u.test(token)){if(buf&&!buf.endsWith(' '))buf+=' ';continue}
+      const inserts=glyphs(token,loc);
+      if(size(token,loc)>max){
+        emit();
+        for(let i=0;i<inserts.length;i+=max){const chunk=inserts.slice(i,i+max).join('');if(i+max<inserts.length)result.push(chunk);else buf=chunk;}
+      }else{
+        if(buf && size((buf+token).trim(),loc)>max)emit();
+        buf+=token;
+      }
+      if(/[。！？!?；;]$/u.test(token))emit();
+    }
+    emit();
+  }
+  return result;
+}
+const ms=n=>Math.max(0,Math.round(n*1000));
+function stamp(n,sep=','){const t=ms(n),h=Math.floor(t/3600000),m=Math.floor(t/60000)%60,s=Math.floor(t/1000)%60;return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+sep+String(t%1000).padStart(3,'0')}
+function timed(lines,rate,loc){let end=0;return lines.map(text=>{const start=end;end=Math.round((start+Math.max(0.8,size(text,loc)/rate))*1000)/1000;return{text,start,end}})}
+function asSrt(cues){return cues.map((c,i)=>[i+1,stamp(c.start)+' --> '+stamp(c.end),c.text].join('\n')).join('\n\n')+(cues.length?'\n':'')}
+let lines=[],active=0,timer=null,playing=false;
+const selectedLocale=()=>$('locale').value;
+const selectedRate=()=>Math.min(20,Math.max(1,Number($('speed').value)||5));
+const cues=()=>timed(lines,selectedRate(),selectedLocale());
+function update(){
+  const q=cues(),current=q[active];$('count').textContent=lines.length;$('chars').textContent=lines.reduce((n,t)=>n+size(t,selectedLocale()),0);$('time').textContent=(q.at(-1)?.end||0).toFixed(1)+'s';
+  $('preview').textContent=current?current.text:'你的字幕将在这里显示';$('previewTime').textContent=current?stamp(current.start,'.')+' – '+stamp(current.end,'.'):'00:00.000';
+  $('activeInfo').textContent=current?'第 '+(active+1)+' / '+lines.length+' 段':'点击段落以预览';
+  for(const id of ['srt','txt','json','play'])$(id).disabled=lines.length===0||lines.some(x=>!x.trim());
+  $('rows').querySelectorAll('.row').forEach((row,i)=>{row.classList.toggle('active',i===active);row.querySelector('.duration').textContent=(q[i].end-q[i].start).toFixed(1)+'s'});
+}
+function stop(){clearTimeout(timer);timer=null;playing=false;$('play').textContent='▶ 播放'}
+function render(){
+  const wrapper=$('rows');wrapper.replaceChildren();
+  if(!lines.length){const div=document.createElement('div');div.className='empty';div.textContent='先生成分段，即可修改和导出。';wrapper.append(div)}
+  lines.forEach((text,i)=>{
+    const row=document.createElement('div');row.className='row';
+    const number=document.createElement('span');number.className='num';number.textContent=String(i+1).padStart(2,'0');
+    const input=document.createElement('input');input.value=text;input.setAttribute('aria-label','第 '+(i+1)+' 段');input.addEventListener('focus',()=>{stop();active=i;update()});input.addEventListener('input',()=>{lines[i]=input.value;active=i;update()});
+    const dur=document.createElement('span');dur.className='duration';row.append(number,input,dur);wrapper.append(row);
+  });update();
+}
+function generate(){
+  stop();$('error').textContent='';const raw=$('source').value,limit=Number($('limit').value),rate=Number($('speed').value);
+  if(!Number.isInteger(limit)||limit<4||limit>80||!Number.isFinite(rate)||rate<1||rate>20){$('error').textContent='请输入有效的分段长度（4–80）和速度（1–20）。';return}
+  if(!raw.trim()){$('error').textContent='请先输入文字。';return}
+  lines=splitText(raw,limit,selectedLocale());active=0;render();
+}
+function save(filename,type,text){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('segment').onclick=generate;
+$('sample').onclick=()=>{$('source').value='从一个真实的用户需求开始，制作一个可运行的网页原型。今天，我们将 AI Coding 和视频创作结合起来。\n未来的工具应该更简单、更可靠。';generate()};
+$('clear').onclick=()=>{stop();$('source').value='';lines=[];active=0;$('error').textContent='';render()};
+$('speed').addEventListener('input',()=>{stop();update()});
+$('play').onclick=()=>{if(playing){stop();return}if(!lines.length)return;playing=true;active=0;$('play').textContent='⏸ 停止';const step=()=>{update();const c=cues()[active];timer=setTimeout(()=>{if(active+1>=lines.length){stop();return}active++;step()},(c.end-c.start)*1000)};step()};
+$('srt').onclick=()=>save('captions.srt','text/plain;charset=utf-8',asSrt(cues()));
+$('txt').onclick=()=>save('captions.txt','text/plain;charset=utf-8',lines.join('\n'));
+$('json').onclick=()=>save('captions.json','application/json;charset=utf-8',JSON.stringify({language:selectedLocale(),timeUnit:'seconds',segments:cues()},null,2));
+update();
+</script></body></html>
