@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'subscription-resilience-tracker.html'),'utf8');
+const core=html.match(/<script id="tracker-core">([\s\S]*?)<\/script>/)[1];
+const ui=html.match(/<script id="tracker-ui">([\s\S]*?)<\/script>/)[1];
+const context=vm.createContext({});const T=vm.runInContext(core+'\nTracker',context);
+const eq=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b);
+const a={id:'a',name:'Cloud',renewal:'2026-12-26',cancelPath:'Settings',backupContact:'Team',billLocation:'Archive',independent:true};
+const b={id:'b',name:'Mail',renewal:'2026-12-18'};
+let count=0;function test(n,f){f();count++;console.log('PASS '+n)}
+test('strict date validation',()=>{assert(T.validDate('2024-02-29'));assert(!T.validDate('2026-02-29'));assert(!T.validDate('2026-13-01'))});
+test('calendar delta boundary',()=>{assert.equal(T.daysTo('2026-12-25','2026-12-25'),0);assert.equal(T.daysTo('2026-12-18','2026-12-25'),-7)});
+test('risk checklist',()=>{assert.equal(T.risks(T.normalize(a)).length,0);assert.equal(T.risks(T.normalize(b)).length,4)});
+test('summaries and filter',()=>{const r=[T.normalize(a),T.normalize(b)];eq(T.summarize(r,'2026-12-25'),{total:2,due:2,risk:1});eq(T.select(r,'risk','2026-12-25').map(x=>x.id),['b']);eq(T.select(r,'all','2026-12-25').map(x=>x.id),['b','a'])});
+test('seven-day threshold',()=>{const r=[T.normalize({...a,renewal:'2027-01-01'}),T.normalize({...b,renewal:'2027-01-02'})];assert.equal(T.summarize(r,'2026-12-25').due,1)});
+test('add edit delete',()=>{let r=T.upsert([],a,'a');r=T.upsert(r,{...a,name:'New'},'a');assert.equal(r.length,1);assert.equal(r[0].name,'New');assert.equal(T.remove(r,'a').length,0)});
+test('backup roundtrip',()=>{let r=[T.normalize(a),T.normalize(b)];eq(T.decode(T.encode(r)),JSON.parse(JSON.stringify(r)))});
+test('reject malformed/duplicate records',()=>{assert.throws(()=>T.decode('{}'));assert.throws(()=>T.decode(JSON.stringify({version:1,subscriptions:[a,a]})));assert.throws(()=>T.normalize({...a,name:' '}));assert.throws(()=>T.normalize({...a,renewal:'2026-02-30'}))});
+test('unknown properties not stored',()=>{assert(!('password' in T.normalize({...a,password:'secret'})))});
+test('mock DOM interactive save, filter, edit, delete, persistence',()=>{class El{constructor(){this.value='';this.checked=false;this.children=[];this.textContent='';this.hidden=false}append(x){this.children.push(x)}replaceChildren(){this.children=[]}focus(){}reset(){for(const k of T.fields)els[k].value='';els.independent.checked=false}}const els={};for(const id of [...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]))els[id]=new El();els.filter.value='all';const disk={};const cx={document:{getElementById:id=>els[id],createElement:()=>new El()},localStorage:{getItem:k=>disk[k]??null,setItem:(k,v)=>disk[k]=v},confirm:()=>true,crypto:{randomUUID:()=> 'mock-a'}};vm.runInNewContext(core+'\n'+ui,cx);els.name.value='Test';els.renewal.value='2026-12-25';els.form.onsubmit({preventDefault(){}});assert.equal(els.total.textContent,1);assert.equal(els.rows.children.length,1);els.filter.value='risk';els.filter.onchange();assert.equal(els.rows.children.length,1);const tr=els.rows.children[0];tr.children[3].children[0].onclick();assert.equal(els.name.value,'Test');els.name.value='Edited';els.form.onsubmit({preventDefault(){}});assert.equal(Object.values(disk).map(v=>T.decode(v))[0][0].name,'Edited');els.rows.children[0].children[3].children[1].onclick();assert.equal(els.total.textContent,0)});
+console.log(count+' tests passed');
